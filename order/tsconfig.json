@@ -33,6 +33,9 @@
     // "noFallthroughCasesInSwitch": true,
     // "noPropertyAccessFromIndexSignature": true,
 
+    "outDir": "./dist", // <-- MUST MATCH THIS EXACTLY
+    "rootDir": "./",
+
     // Recommended Options
     "strict": true,
     "verbatimModuleSyntax": true,
