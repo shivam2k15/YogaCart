@@ -1,4 +1,3 @@
-```
 # 🛒 YogaCart
 
 A microservices-based e-commerce backend built with modern distributed system architecture for yoga related products.
@@ -35,4 +34,3 @@ Implement:
 - Scalable backend patterns
 
 > 🚧 Work in Progress
-```
