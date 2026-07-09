@@ -1,0 +1,50 @@
+version: '3.8'
+
+services: 
+# The ONLY Kafka Broker (The central communication hub)
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka_server
+    ports:
+      - "9002:9002"
+
+    environment:
+
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+
+      # Define how clients talk to the broker
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://localhost:9092'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT'
+      
+      # Auto-generate a cluster ID for simple local setups
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+
+  order-service:
+    build: 
+      context: ./order
+      dockerfile: DockerFile
+    container_name: order_service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - KAFKA_BROKER=29093
+    depends_on:
+      - kafka
+
+  user-service:
+    build:
+      context: ./user
+      dockerfile: DockerFile
+    container_name: user_service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - KAFKA_BROKER=29093
+    depends_on:
+      - kafka
