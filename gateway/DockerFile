@@ -5,7 +5,8 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 COPY tsconfig.json ./
 
-RUN npm ci 
+# Install standard dependencies AND the runtime custom loader
+RUN npm ci && npm install tsx
 
 COPY . .
 RUN npm run build
@@ -19,10 +20,13 @@ WORKDIR /usr/src/app
 
 COPY package*.json ./  
 
-RUN npm ci --only=production
+# Keep tsx inside your production runner layer
+RUN npm ci --only=production && npm install tsx
 
 COPY --from=builder --chown=node:node /usr/src/app/dist ./dist
 
 USER node
 
-CMD [ "node","dist/server.js" ]
+# BULLETPROOF RUNTIME RESOLUTION LAYER
+# Uses Node's modern native custom loader to resolve your extensionless imports automatically
+CMD [ "node", "--import", "tsx", "dist/server.js" ]
